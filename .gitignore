@@ -1,0 +1,26 @@
+# Python / Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# PySpark / Logs
+spark-warehouse/
+derby.log
+metastore_db/
+*.log
+
+# Data Files (Crucial for DVF and APIs)
+data/
+raw_data/
+*.csv
+*.csv.gz
+*.parquet
+*.json
+
+# Environment Variables / Secrets
+.env
+
+# IDEs
+.vscode/
+.idea/
