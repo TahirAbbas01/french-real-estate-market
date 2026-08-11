@@ -23,7 +23,6 @@ df_gold = spark.read.jdbc(url=postgres_url, table="gold_master_table", propertie
 # 1. Total Rows check karein
 print(f"\n📊 Total Rows in Master Table: {df_gold.count()}")
 
-# 🎯 UPDATE YAHAN HAI: Ab hum naye features 'prix_m2' aur 'classe_energie' bhi select kar rahe hain
 df_selected = df_gold.select(
     "id_mutation", 
     "valeur_fonciere", 
@@ -31,12 +30,20 @@ df_selected = df_gold.select(
     "population", 
     "lat", 
     "lon",
-    "prix_m2",          # Naya column: Price per square meter
-    "classe_energie"    # Naya column: ADEME Energy rating
+    "prix_m2",
+    "classe_energie"
 )
 
-# 2. Paris (Series 7) ka data check karein taake tasalli ho jaye ke sab theek hai
+# 2. Paris (Series 7) ka data check karein
 print("\n🔍 DATA WITH NEW FEATURES (Paris / Series 7 - Top 50 Rows):")
 df_selected.filter(col("code_commune").startswith("7")).show(50, truncate=False)
+
+# ==========================================
+# 3. AUTOMATED QUALITY CHECKS (ASSERTIONS)
+# ==========================================
+print("\n🔎 Running Automated Data Quality Checks...")
+assert df_gold.count() > 0, "❌ ERROR: Master table is empty!"
+assert df_gold.filter(col("valeur_fonciere") < 0).count() == 0, "❌ ERROR: Negative prices found!"
+print("✅ SUCCESS: All automated data quality checks passed!")
 
 spark.stop()
