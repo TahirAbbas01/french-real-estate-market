@@ -1,4 +1,4 @@
-from dagster import asset
+from dagster import asset, ScheduleDefinition, define_asset_job, Definitions
 import subprocess
 import os
 
@@ -32,3 +32,33 @@ def gold_aggregations_layer():
 @asset(deps=[gold_aggregations_layer])
 def data_quality_layer():
     run_script("utils/verify_gold.py")
+
+# Saaray assets ko ek job mein combine karna
+real_estate_job = define_asset_job(
+    name="real_estate_pipeline_job",
+    selection=[
+        ingestion_layer,
+        cleaning_layer,
+        master_table_layer,
+        gold_aggregations_layer,
+        data_quality_layer,
+    ]
+)
+# Rozana 12:11 PM par chalne ke liye schedule (Cron: 11 12 * * *)
+daily_1211_schedule = ScheduleDefinition(
+    job=real_estate_job,
+    cron_schedule="11 12 * * *",
+    execution_timezone="Europe/Paris",
+)
+
+# Dagster definitions mein register karna
+defs = Definitions(
+    assets=[
+        ingestion_layer,
+        cleaning_layer,
+        master_table_layer,
+        gold_aggregations_layer,
+        data_quality_layer,
+    ],
+    schedules=[daily_1211_schedule],
+)

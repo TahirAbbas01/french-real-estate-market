@@ -1,26 +1,46 @@
 # Python / Virtual Environments
 .venv/
 venv/
+ENV/
+env/
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
 
-# PySpark / Logs
+# PySpark / Spark Logs & Metastore
 spark-warehouse/
 derby.log
 metastore_db/
 *.log
 
-# Data Files (Crucial for DVF and APIs)
+# Dagster Temporary Storage, Homes & Databases
+.tmp_dagster_home_*/
+*.db
+*.db-shm
+*.db-wal
+dagster_home/
+.dagster/
+
+# Data Files (Raw, processed, and large files)
 data/
 raw_data/
 *.csv
 *.csv.gz
 *.parquet
 *.json
+*.avro
+*.sqlite
 
-# Environment Variables / Secrets
+# Environment Variables, Secrets & Credentials
 .env
+.env.*
+!.env.example
+*.pem
+*.key
 
-# IDEs
+# IDEs & OS Metadata
 .vscode/
 .idea/
+.DS_Store
+Thumbs.db
